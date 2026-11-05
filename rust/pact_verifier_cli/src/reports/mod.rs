@@ -188,6 +188,7 @@ mod tests {
                 mismatch: "expected 200 but was 404".to_string(),
               },
             ],
+            response_identifiers: Default::default(),
             interaction_id: Some("interaction-123".to_string()),
           },
         ),
@@ -210,5 +211,15 @@ mod tests {
     };
     let xml = xml::to_xml_string(&result, "My Provider").unwrap();
     assert_snapshot!(apply_xslt(&xml, None).unwrap());
+  }
+
+  #[test]
+  fn html_report_renders_response_identifiers() {
+    let report = "<report><provider>Provider</provider><result>false</result><errors><error><interaction>GET /foo</interaction><mismatch type=\"mismatches\"><mismatches><mismatch type=\"StatusMismatch\"><description>Expected 200 but was 404</description></mismatch></mismatches><response_identifiers><header name=\"x-request-id\"><value>req-123</value></header></response_identifiers></mismatch></error></errors></report>";
+    let html = apply_xslt(report, None).expect("XSLT should render the verifier report");
+
+    assert!(html.contains("Response identifiers"));
+    assert!(html.contains("x-request-id"));
+    assert!(html.contains("req-123"));
   }
 }
