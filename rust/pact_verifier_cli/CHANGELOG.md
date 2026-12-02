@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.2](https://github.com/pact-foundation/pact-reference/compare/pact_verifier_cli-v1.5.1...pact_verifier_cli-v1.5.2) - _2026-12-02_
+
+### 🛠️ Miscellaneous Tasks
+
+-   _(pact_verifier)_ Release v1.6.1
+
 ## [1.5.1](https://github.com/pact-foundation/pact-reference/compare/pact_verifier_cli-v1.5.0...pact_verifier_cli-v1.5.1) - _2026-11-23_
 
 ### 🐛 Bug Fixes
