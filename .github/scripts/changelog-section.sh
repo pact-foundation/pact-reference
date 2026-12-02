@@ -10,11 +10,16 @@ set -euo pipefail
 changelog=$1
 version=$2
 
-awk -v heading="## [${version}]" '
+awk -v heading="## [${version}]" -v version="$version" -v changelog="$changelog" '
     /^## / {
         if (found) exit
         if (index($0, heading) == 1) { found = 1; next }
     }
     found { print }
-    END { exit found ? 0 : 1 }
+    END {
+        if (!found) {
+            print "No changelog section for " version " in " changelog > "/dev/stderr"
+            exit 1
+        }
+    }
 ' "$changelog"

@@ -166,6 +166,7 @@ jobs:
       - name: Update version and changelog
         if: steps.gate.outputs.proceed == 'true'
         run: |
+          set -o pipefail
           release-plz update \
             -p "$CRATE" \
             --manifest-path rust/Cargo.toml \
