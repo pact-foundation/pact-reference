@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.2](https://github.com/pact-foundation/pact-reference/compare/pact_verifier-v1.6.1...pact_verifier-v1.6.2) - _2026-12-02_
+
+### 🛠️ Miscellaneous Tasks
+
+-   _(pact_consumer)_ Release v1.4.12
+
 ## [1.6.1](https://github.com/pact-foundation/pact-reference/compare/pact_verifier-v1.6.0...pact_verifier-v1.6.1) - _2026-12-02_
 
 ### 🐛 Bug Fixes
