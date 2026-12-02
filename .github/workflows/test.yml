@@ -98,6 +98,11 @@ jobs:
           working_directory: ${{ env.WORKSPACE_ROOT }}
           cache_save: ${{ github.ref == 'refs/heads/master' }}
 
+      - name: Test release changelog generation
+        if: runner.os == 'Linux'
+        working-directory: ${{ env.WORKSPACE_ROOT }}
+        run: bash .github/scripts/test-release-changelog.sh
+
       - name: Run tests
         working-directory: ${{ env.WORKSPACE_ROOT }}/rust
         env:

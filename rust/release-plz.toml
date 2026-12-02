@@ -19,9 +19,9 @@ commit_preprocessors = [
   # Link PR numbers appended by GitHub's merge button.
   { pattern = '\((\w+\s)?#([0-9]+)\)', replace = "([#${2}](https://github.com/pact-foundation/pact-reference/pull/${2}))" },
 ]
+# Dependency and sibling-release commits can be the only changes for a crate.
+# Keep them so release-plz generates the section required for its release.
 commit_parsers = [
-  { message = '^(chore|fix)\(deps.*\)', skip = true },
-  { message = '^chore(\([^)]*\))?: release', skip = true },
   { group = "<!-- 00 -->🚀 Features", message = "^feat" },
   { group = "<!-- 01 -->🐛 Bug Fixes", message = "^fix" },
   { group = "<!-- 50 -->🚜 Refactor", message = "^refactor" },

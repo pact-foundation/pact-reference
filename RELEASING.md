@@ -5,6 +5,7 @@ Each crate releases independently through its own pull request.
 ## Release pull requests
 
 On every push to `master`, the Release PR workflow keeps one draft pull request per crate with unreleased changes, on branch `release/<crate>`. Each one bumps the crate's version and adds a changelog section generated from the conventional commits since its last release.
+Dependency updates and sibling-release commits are included in these sections, including when they are the only changes.
 
 To release a crate:
 
