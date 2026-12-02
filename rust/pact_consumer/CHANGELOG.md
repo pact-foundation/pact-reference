@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.12](https://github.com/pact-foundation/pact-reference/compare/pact_consumer-v1.4.11...pact_consumer-v1.4.12) - _2026-12-02_
+
+### 🛠️ Miscellaneous Tasks
+
+-   _(pact_matching)_ Release v2.2.0
+
+-   _(deps)_ Update pact_mock_server v2.2.7
+
 ## [1.4.11](https://github.com/pact-foundation/pact-reference/compare/pact_consumer-v1.4.10...pact_consumer-v1.4.11) - _2026-10-21_
 
 ### 🛠️ Miscellaneous Tasks
