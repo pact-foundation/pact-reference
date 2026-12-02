@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.1](https://github.com/pact-foundation/pact-reference/compare/pact_verifier-v1.6.0...pact_verifier-v1.6.1) - _2026-12-02_
+
+### 🐛 Bug Fixes
+
+-   _(verifier)_ Do not publish verification results when interactions were filtered out
+
+-   _(verifier)_ Show the correct broker notices when results are not published
+
 ## [1.6.0](https://github.com/pact-foundation/pact-reference/compare/pact_verifier-v1.5.0...pact_verifier-v1.6.0) - _2026-11-13_
 
 ### 🚀 Features
