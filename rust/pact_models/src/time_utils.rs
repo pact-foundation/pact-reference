@@ -582,8 +582,18 @@ fn second_fraction(s: &str, count: usize) -> IResult<&str, String, DateTimeError
   })
 }
 
+/// The hour of a zone offset. Real offsets run from -12:00 to +14:00; Java's ZoneOffset accepts up to 18.
+fn offset_hour(s: &str) -> IResult<&str, String, DateTimeError<&str>> {
+  take_while_m_n(1, 2, is_digit)(s).and_then(|(remaining, result)|{
+    match validate_number(result, "zone offset hour".into(), 0, 18) {
+      Ok(_) => Ok((remaining, result.into())),
+      Err(_err) => Err(Error(DateTimeError::InvalidHour(result.to_string())))
+    }
+  })
+}
+
 fn timezone_hour_min(s: &str) -> IResult<&str, &str, DateTimeError<&str>> {
-  tuple((is_a("+-"), hour_12_0, tag(":"), minute))(s)
+  tuple((is_a("+-"), offset_hour, tag(":"), minute))(s)
     .map(|(remaining, _result)| {
       (remaining, "")
     })
@@ -591,23 +601,23 @@ fn timezone_hour_min(s: &str) -> IResult<&str, &str, DateTimeError<&str>> {
 
 fn timezone_long_offset(s: &str, d: usize) -> IResult<&str, String, DateTimeError<&str>> {
   match d {
-    1 => preceded(is_a("+-"), tuple((hour_12_0, opt(minute))))(s)
+    1 => preceded(is_a("+-"), tuple((offset_hour, opt(minute))))(s)
         .map(|(remaining, result)| {
           (remaining, result.0 + &result.1.unwrap_or_else(|| "".to_string()))
         }),
-    2 => preceded(is_a("+-"), tuple((hour_12_0, minute)))(s)
+    2 => preceded(is_a("+-"), tuple((offset_hour, minute)))(s)
         .map(|(remaining, result)| {
           (remaining, result.0 + &result.1)
         }),
-    3 => preceded(is_a("+-"), tuple((hour_12_0, tag(":"), minute)))(s)
+    3 => preceded(is_a("+-"), tuple((offset_hour, tag(":"), minute)))(s)
         .map(|(remaining, result)| {
           (remaining, result.0 + result.1 + &result.2)
         }),
-    4 => preceded(is_a("+-"), tuple((hour_12_0, minute, opt(second))))(s)
+    4 => preceded(is_a("+-"), tuple((offset_hour, minute, opt(second))))(s)
         .map(|(remaining, result)| {
           (remaining, result.0 + &result.1 + &result.2.unwrap_or_else(|| "".to_string()))
         }),
-    _ => preceded(is_a("+-"), tuple((hour_12_0, tag(":"), minute, opt(tuple((tag(":"), second))))))(s)
+    _ => preceded(is_a("+-"), tuple((offset_hour, tag(":"), minute, opt(tuple((tag(":"), second))))))(s)
         .map(|(remaining, result)| {
           let seconds = match &result.3 {
             Some((c, s)) => c.to_string() + s,
@@ -652,7 +662,7 @@ fn timezone_id(s: &str) -> IResult<&str, String, DateTimeError<&str>> {
 
 fn timezone_offset(s: &str, d: usize) -> IResult<&str, String, DateTimeError<&str>> {
   match d {
-    1..=3 => preceded(is_a("+-"), tuple((hour_12_0, minute)))(s)
+    1..=3 => preceded(is_a("+-"), tuple((offset_hour, minute)))(s)
         .map(|(remaining, result)| {
           (remaining, result.0 + &result.1)
         }),
@@ -673,7 +683,7 @@ fn timezone_offset(s: &str, d: usize) -> IResult<&str, String, DateTimeError<&st
 
 fn timezone_offset_gmt(s: &str, d: usize) -> IResult<&str, String, DateTimeError<&str>> {
   match d {
-    1..=3 => preceded(alt((tag("GMT"), tag("UTC"))), tuple((is_a("+-"), hour_12_0, opt(preceded(tag(":"), minute)))))(s)
+    1..=3 => preceded(alt((tag("GMT"), tag("UTC"))), tuple((is_a("+-"), offset_hour, opt(preceded(tag(":"), minute)))))(s)
         .map(|(remaining, result)| {
           let minute = match result.2 {
             Some(result) => result,
@@ -681,7 +691,7 @@ fn timezone_offset_gmt(s: &str, d: usize) -> IResult<&str, String, DateTimeError
           };
           (remaining, result.1 + &minute)
         }),
-    _ => preceded(alt((tag("GMT"), tag("UTC"))), tuple((is_a("+-"), hour_12_0, tag(":"), minute)))(s)
+    _ => preceded(alt((tag("GMT"), tag("UTC"))), tuple((is_a("+-"), offset_hour, tag(":"), minute)))(s)
         .map(|(remaining, result)| {
           (remaining, result.1 + result.2 + &result.3)
         })
@@ -1246,6 +1256,19 @@ mod tests {
     expect!(validate_datetime("Z", "Z")).to(be_err());
     expect!(validate_datetime("GMT", "ZZZZ")).to(be_ok());
     expect!(validate_datetime("+10:00", "ZZZZZ")).to(be_ok());
+    expect!(validate_datetime("+1200", "Z")).to(be_ok());
+    expect!(validate_datetime("+1300", "Z")).to(be_ok());
+    expect!(validate_datetime("+1400", "ZZZ")).to(be_ok());
+    expect!(validate_datetime("-1200", "Z")).to(be_ok());
+    expect!(validate_datetime("+1900", "Z")).to(be_err());
+    expect!(validate_datetime("+13:00", "XXX")).to(be_ok());
+    expect!(validate_datetime("+14:00", "XXXXX")).to(be_ok());
+    expect!(validate_datetime("-12:00", "xxx")).to(be_ok());
+    expect!(validate_datetime("+13:45", "xxxxx")).to(be_ok());
+    expect!(validate_datetime("+19:00", "XXX")).to(be_err());
+    expect!(validate_datetime("GMT+13:00", "ZZZZ")).to(be_ok());
+    expect!(validate_datetime("GMT+13:00", "OOOO")).to(be_ok());
+    expect!(validate_datetime("2026-03-05T19:08:09.123+13:00", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX")).to(be_ok());
 
     expect!(validate_datetime("Z", "X")).to(be_ok());
     expect!(validate_datetime("Z", "x")).to(be_err());
