@@ -1,0 +1,12 @@
+{
+  "consumer": { "name": "Orders UI" },
+  "provider": { "name": "Orders API" },
+  "interactions": [
+    {
+      "description": "get order 42",
+      "request": { "method": "GET", "path": "/orders/42" },
+      "response": { "status": 200 }
+    }
+  ],
+  "metadata": { "pactSpecification": { "version": "3.0.0" } }
+}
