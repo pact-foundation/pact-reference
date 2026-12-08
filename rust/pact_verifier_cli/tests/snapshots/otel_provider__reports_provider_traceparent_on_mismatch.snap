@@ -1,0 +1,12 @@
+---
+source: pact_verifier_cli/tests/otel-provider.rs
+expression: failures
+---
+
+1) Verifying a pact between Orders UI and Orders API - get order 42
+    1.1) has status code 200
+           expected 200 but was 404
+    Response identifiers:
+      traceparent: 00-0123456789abcdef0123456789abcdef-0123456789abcdef-01
+
+There were 1 pact failures
