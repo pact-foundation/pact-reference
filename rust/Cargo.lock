@@ -3097,7 +3097,7 @@ dependencies = [
 
 [[package]]
 name = "pact_verifier"
-version = "1.6.1"
+version = "1.6.2"
 dependencies = [
  "ansi_term",
  "anyhow",
