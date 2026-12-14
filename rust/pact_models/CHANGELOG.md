@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.19](https://github.com/pact-foundation/pact-reference/compare/pact_models-v1.3.18...pact_models-v1.3.19) - _2026-12-14_
+
+### 🐛 Bug Fixes
+
+-   _(pact_models)_ Accept zone offsets of 12 hours or more in date/time matchers
+
 ## [1.3.18](https://github.com/pact-foundation/pact-reference/compare/pact_models-v1.3.17...pact_models-v1.3.18) - _2026-11-13_
 
 ### 📚 Documentation
