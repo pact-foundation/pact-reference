@@ -382,7 +382,8 @@ fn replace_expressions(value: &str, value_resolver: &dyn ValueResolver<Value>) -
     if index > 0 {
       result.push(json!(&buffer[0..index]));
     }
-    let end_position = buffer.find('}')
+    let end_position = buffer[index..].find('}')
+      .map(|offset| index + offset)
       .ok_or_else(|| anyhow!("Missing closing brace in expression string '{}'", value))?;
     if end_position - index > 2 {
       let lookup_key = &buffer[(index + 2)..end_position];
@@ -467,6 +468,14 @@ mod tests {
     expect!(parse_expression(" ${value} ", &resolver)).to(be_ok().value(" [value] ".to_string()));
     expect!(parse_expression(" ${value} ${value} ", &resolver)).to(be_ok().value(" [value] [value] ".to_string()));
     expect!(parse_expression("$${value}}", &resolver)).to(be_ok().value("$[value]}".to_string()));
+  }
+
+  #[test]
+  fn treats_a_closing_brace_outside_an_expression_as_text() {
+    let resolver = MapValueResolver { context: hashmap!{ "a" => json!("A"), "b" => json!("B") } };
+    expect!(parse_expression("x} ${a}", &resolver)).to(be_ok().value(json!("x} A")));
+    expect!(parse_expression("${a}} = ${b}", &resolver)).to(be_ok().value(json!("A} = B")));
+    expect!(parse_expression("} ${a", &resolver)).to(be_err());
   }
 
   #[test]
